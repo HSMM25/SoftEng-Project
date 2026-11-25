@@ -1,0 +1,5 @@
+Item;Price;Units;Total
+Pen;0.80;10;=B2*C2
+Notebook;2.5;3;=B3*C3
+;;;=SUMA(D2:D3)
+;;;=PROMEDIO(B2,B3,MAX(C2:C3))
