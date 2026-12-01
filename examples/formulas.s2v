@@ -1,0 +1,4 @@
+Simple;=12*4+5;=(1+2)*3;=7/2
+Ref;5;=B2+1;=C2*2
+Functions;=MAX(B2,C2,100);=MAX(B2:D2);=SUMA(B2:D2)
+More;=MIN(B2:D3);=PROMEDIO(B2,C2,D2);=SUMA(MAX(B2,C2),-2.5)*2

@@ -2,13 +2,16 @@ package spreadsheet.persistence;
 
 import spreadsheet.domain.Cell;
 import spreadsheet.domain.Coordinate;
+import spreadsheet.domain.FormulaException;
 import spreadsheet.domain.Spreadsheet;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Domain model: S2VFile (path : String), where a Spreadsheet is "stored in".
@@ -37,12 +40,15 @@ public class S2VFile {
     }
 
     /**
-     * UC2 steps 4-6: reads the file and builds a new Spreadsheet from it.
-     * A new object is returned, so if reading fails the current spreadsheet is untouched (UC2 4a).
+     * UC2 steps 4-7: reads the file and builds a new Spreadsheet from it.
+     * This class only reads the text; the Spreadsheet checks the formulas (UC10, UC11)
+     * and calculates the values (UC12).
+     * A new object is returned, so if reading fails (UC2 4a) or a formula is rejected
+     * (UC2 6a) the current spreadsheet is untouched.
      */
-    public Spreadsheet load() throws IOException {
+    public Spreadsheet load() throws IOException, FormulaException {
         List<String> lines = Files.readAllLines(path);
-        Spreadsheet sheet = new Spreadsheet();
+        Map<Coordinate, String> contents = new LinkedHashMap<>();   // keeps the order of the file
 
         for (int i = 0; i < lines.size(); i++) {
             // the -1 keeps empty fields at the end of the line, e.g. "1;2;;" has 4 fields
@@ -55,10 +61,10 @@ public class S2VFile {
                 if (field.startsWith("=")) {
                     field = field.replace(',', ';');       // ',' in the file -> ';' in the program
                 }
-                sheet.setCellContent(new Coordinate(j + 1, i + 1), field);
+                contents.put(new Coordinate(j + 1, i + 1), field);
             }
         }
-        return sheet;
+        return Spreadsheet.fromContents(contents);
     }
 
     /**

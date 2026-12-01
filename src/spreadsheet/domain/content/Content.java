@@ -1,6 +1,10 @@
 package spreadsheet.domain.content;
 
+import spreadsheet.domain.Coordinate;
+import spreadsheet.domain.formula.CellValueSource;
 import spreadsheet.domain.value.Value;
+
+import java.util.Set;
 
 /**
  * Domain model: Content (abstract, textualRepresentation : String).
@@ -25,6 +29,21 @@ public abstract class Content {
 
     /** What this content works out to. */
     public abstract Value getValue();
+
+    /**
+     * The cells this content uses. Numbers and text use none; FormulaContent overrides
+     * this. The derived association "depends on" is worked out from these sets.
+     */
+    public Set<Coordinate> getReferencedCells() {
+        return Set.of();
+    }
+
+    /**
+     * UC13: recalculates the value. Numbers and text never change, so there is nothing
+     * to do; FormulaContent overrides this.
+     */
+    public void evaluate(CellValueSource cells) {
+    }
 
     @Override
     public String toString() {

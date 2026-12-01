@@ -8,4 +8,13 @@ public class Max extends Function {
     public Max(List<Operand> arguments) {
         super("MAX", arguments);
     }
+
+    @Override
+    protected double compute(List<Double> numbers) {
+        double largest = numbers.get(0);
+        for (double n : numbers) {
+            largest = Math.max(largest, n);
+        }
+        return largest;
+    }
 }
