@@ -63,26 +63,10 @@ Example files to load are in [`examples/`](examples/):
 
 ## Automated tests
 
-The `test/` folder holds **117 JUnit 5 tests**, grouped by use case. They run
+`test/spreadsheet/SpreadsheetTest.java` has **12 JUnit 5 tests**, one for each item of
+the delivery checklist (save and read, edit a cell, get a value, simple formulas, cell
+references, cycles, propagation, functions, ranges, and the parser). They run
 automatically on GitHub after every push (see the *Actions* tab and the badge at the top).
-
-| Test class | What it checks |
-|---|---|
-| `domain/CoordinateTest` | reading coordinates such as `B7`, invalid ones rejected (UC4 4a) |
-| `domain/content/ContentFactoryTest` | number, text or formula, decided from what the user types (UC4 step 6) |
-| `domain/value/ValueTest` | each kind of value as a number and as text (UC7) |
-| `domain/formula/parser/FormulaParserTest` | our parser: operator priority, parentheses, and 30 badly written formulas that must be refused, with the position of the error (UC10) |
-| `domain/formula/FunctionTest` | SUMA, MIN, MAX, PROMEDIO, ranges and operators on their own, with a fake `CellValueSource` |
-| `domain/FormulaEvaluationTest` | formulas inside a spreadsheet: references, functions, ranges, `#DIV/0`, `#VALUE` (UC13) |
-| `domain/CircularDependencyTest` | loops are refused and the cell is unchanged (UC11, UC4 7b) |
-| `domain/PropagationTest` | a change updates every dependent cell in the right order, and no other cell (UC12) |
-| `domain/CellValueTest` | viewing a cell's content and value (UC6, UC7) |
-| `persistence/S2VFileTest` | loading and saving S2V files, save → load gives the same spreadsheet (UC2, UC3) |
-| `application/SpreadsheetControllerTest` | the use cases as the menu calls them; a failed load keeps the current spreadsheet |
-
-`FunctionTest` shows why `CellValueSource` is an interface: the tests replace the real
-`Spreadsheet` with a one-line lambda (`coordinate -> coordinate.getRow()`), so the
-functions can be tested on their own.
 
 **Run them in IntelliJ:** right-click the `test` folder → *Run 'All Tests'*. The first
 time, IntelliJ downloads JUnit by itself (the library is already set up in the project).
@@ -120,7 +104,7 @@ src/spreadsheet/
         │          CellRange, Function, Suma, Min, Max, Promedio, CellValueSource
         └── parser/    Token, Tokenizer, FormulaParser   (our own parser, UC10)
 
-test/spreadsheet/                  JUnit 5 tests, same packages as src/
+test/spreadsheet/SpreadsheetTest  JUnit 5 tests
 .github/workflows/tests.yml        runs the tests on GitHub after every push
 ```
 
