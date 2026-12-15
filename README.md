@@ -1,5 +1,7 @@
 # Spreadsheet Project
 
+[![Tests](https://github.com/HSMM25/SoftEng-Project/actions/workflows/tests.yml/badge.svg)](https://github.com/HSMM25/SoftEng-Project/actions/workflows/tests.yml)
+
 **Course:** Software Engineering, UPC (EETAC)
 **Student:** Sara Ayman Mahmoud Ahmad
 
@@ -59,6 +61,46 @@ Example files to load are in [`examples/`](examples/):
 5. Clear cell content               0. Exit
 ```
 
+## Automated tests
+
+The `test/` folder holds **117 JUnit 5 tests**, grouped by use case. They run
+automatically on GitHub after every push (see the *Actions* tab and the badge at the top).
+
+| Test class | What it checks |
+|---|---|
+| `domain/CoordinateTest` | reading coordinates such as `B7`, invalid ones rejected (UC4 4a) |
+| `domain/content/ContentFactoryTest` | number, text or formula, decided from what the user types (UC4 step 6) |
+| `domain/value/ValueTest` | each kind of value as a number and as text (UC7) |
+| `domain/formula/parser/FormulaParserTest` | our parser: operator priority, parentheses, and 30 badly written formulas that must be refused, with the position of the error (UC10) |
+| `domain/formula/FunctionTest` | SUMA, MIN, MAX, PROMEDIO, ranges and operators on their own, with a fake `CellValueSource` |
+| `domain/FormulaEvaluationTest` | formulas inside a spreadsheet: references, functions, ranges, `#DIV/0`, `#VALUE` (UC13) |
+| `domain/CircularDependencyTest` | loops are refused and the cell is unchanged (UC11, UC4 7b) |
+| `domain/PropagationTest` | a change updates every dependent cell in the right order, and no other cell (UC12) |
+| `domain/CellValueTest` | viewing a cell's content and value (UC6, UC7) |
+| `persistence/S2VFileTest` | loading and saving S2V files, save → load gives the same spreadsheet (UC2, UC3) |
+| `application/SpreadsheetControllerTest` | the use cases as the menu calls them; a failed load keeps the current spreadsheet |
+
+`FunctionTest` shows why `CellValueSource` is an interface: the tests replace the real
+`Spreadsheet` with a one-line lambda (`coordinate -> coordinate.getRow()`), so the
+functions can be tested on their own.
+
+**Run them in IntelliJ:** right-click the `test` folder → *Run 'All Tests'*. The first
+time, IntelliJ downloads JUnit by itself (the library is already set up in the project).
+If it shows JUnit in red, open *File → Project Structure → Libraries*, select
+`JUnit5.11.4` and click the download/refresh button.
+
+**Run them in a terminal** (from this folder, after downloading
+[junit-platform-console-standalone-1.11.4.jar](https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar)
+as `junit.jar`):
+
+```bash
+javac -d out/main $(find src -name "*.java")
+javac -d out/test -cp out/main:junit.jar $(find test -name "*.java")
+java -jar junit.jar execute --class-path out/main:out/test --scan-class-path
+```
+
+(On Windows PowerShell use `;` instead of `:` in the class paths.)
+
 ## Project structure
 
 ```text
@@ -77,6 +119,9 @@ src/spreadsheet/
     └── formula/   FormulaComponent, Operator, Operand, NumberLiteral, CellReference,
         │          CellRange, Function, Suma, Min, Max, Promedio, CellValueSource
         └── parser/    Token, Tokenizer, FormulaParser   (our own parser, UC10)
+
+test/spreadsheet/                  JUnit 5 tests, same packages as src/
+.github/workflows/tests.yml        runs the tests on GitHub after every push
 ```
 
 The layers depend only inwards: `ui → application → persistence/domain`. The domain
